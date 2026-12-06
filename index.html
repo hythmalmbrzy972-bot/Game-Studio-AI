@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101323">
+<title>Game Studio AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101323;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#191e32;border-bottom:1px solid #343b55}
+.logo{font-size:24px;font-weight:bold;color:#8b9cff}
+header p{color:#aab1c7}
+main{max-width:1000px;margin:auto;padding:20px}
+h2{font-size:22px}
+.panel{background:#191e32;border:1px solid #343b55;border-radius:14px;padding:18px;margin:18px 0}
+textarea,input,select{width:100%;padding:14px;background:#101323;color:white;border:1px solid #414b6b;border-radius:9px;margin:8px 0;font-size:15px}
+textarea{min-height:120px;resize:vertical}
+button{background:#6678ef;color:white;border:0;border-radius:9px;padding:13px 18px;font-size:15px;cursor:pointer;margin:5px}
+button:hover{opacity:.85}
+.secondary{background:#303852}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.card{background:#222a43;padding:18px;border-radius:12px;text-align:center;cursor:pointer}
+.card span{font-size:30px;display:block;margin-bottom:10px}
+#preview{background:#080b16;min-height:190px;border-radius:10px;padding:15px;text-align:center}
+#projects{display:grid;gap:10px}
+.project{background:#252d47;padding:14px;border-radius:9px}
+small{color:#aab1c7}
+footer{text-align:center;padding:25px;color:#8790aa}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎮 Game Studio AI</div>
+<p>استوديو صناعة الألعاب بالذكاء الاصطناعي</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>مرحباً بك في استوديو الألعاب</h2>
+<p>أنشئ لعبتك وابدأ تطوير عالمك الخاص.</p>
+<button onclick="newProject()">＋ مشروع جديد</button>
+</section>
+
+<section class="panel">
+<h2>🤖 مساعد صناعة الألعاب</h2>
+<p>اكتب وصف اللعبة التي تريد إنشاءها:</p>
+<textarea id="prompt" placeholder="مثلاً: أنشئ لعبة مدينة ثلاثية الأبعاد فيها سيارات ومنازل وشخصيات وشرطة..."></textarea>
+<button onclick="generate()">إنشاء مشروع</button>
+<p id="message"><small>المساعد البرمجي التجريبي جاهز.</small></p>
+</section>
+
+<section class="panel">
+<h2>🕹️ أنواع الألعاب</h2>
+<div class="cards">
+<div class="card" onclick="choose('لعبة مدينة ثلاثية الأبعاد')"><span>🏙️</span>لعبة مدينة 3D</div>
+<div class="card" onclick="choose('لعبة سيارات وسباق')"><span>🏎️</span>سباق سيارات</div>
+<div class="card" onclick="choose('لعبة مغامرات')"><span>⚔️</span>مغامرات</div>
+<div class="card" onclick="choose('لعبة محاكاة حياة')"><span>🏡</span>محاكاة حياة</div>
+<div class="card" onclick="choose('لعبة عالم مفتوح')"><span>🌍</span>عالم مفتوح</div>
+<div class="card" onclick="choose('لعبة ثنائية الأبعاد')"><span>👾</span>ألعاب 2D</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📂 مشاريعي</h2>
+<div id="projects"><small>لا توجد مشاريع بعد. أنشئ مشروعك الأول!</small></div>
+</section>
+
+<section class="panel">
+<h2>🎥 معاينة المشروع</h2>
+<div id="preview">
+<p>ستظهر معاينة مشروعك هنا.</p>
+</div>
+</section>
+</main>
+
+<footer>Game Studio AI © 2026</footer>
+
+<script>
+let projects=[];
+function newProject(){
+document.getElementById('prompt').focus();
+document.getElementById('message').textContent='اكتب وصف مشروعك في المربع أعلاه.';
+}
+function choose(type){
+document.getElementById('prompt').value=type;
+document.getElementById('prompt').focus();
+}
+function generate(){
+let value=document.getElementById('prompt').value.trim();
+if(!value){
+alert('اكتب وصف اللعبة أولاً');
+return;
+}
+let project={name:value,date:new Date().toLocaleDateString('ar')};
+projects.push(project);
+localStorage.setItem('games',JSON.stringify(projects));
+showProjects();
+document.getElementById('message').textContent='تم إنشاء سجل المشروع بنجاح! يمكنك متابعة تطويره.';
+document.getElementById('preview').innerHTML=
+'<h2>🎮 '+escapeHTML(value)+'</h2><p>تم إنشاء مشروعك الأول.</p><p>هذه معاينة أولية وليست اللعبة النهائية.</p>';
+}
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showProjects(){
+let el=document.getElementById('projects');
+if(!projects.length){el.innerHTML='<small>لا توجد مشاريع بعد.</small>';return;}
+el.innerHTML=projects.map((p,i)=>
+'<div class="project">🎮 '+escapeHTML(p.name)+'<br><small>'+p.date+'</small></div>'
+).join('');
+}
+try{
+projects=JSON.parse(localStorage.getItem('games')||'[]');
+}catch(e){projects=[];}
+showProjects();
+</script>
+</body>
+</html>
